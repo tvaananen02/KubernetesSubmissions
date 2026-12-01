@@ -18,12 +18,14 @@ spec:
             claimName: shared-claim
       containers:
         - name: the-project
-          image: tvaanane02/the_project:1.13
+          image: tvaanane02/the_project:2.2
           env:
             - name: PORT
               value: "8000"
             - name: IMAGE_DIR
               value: "/usr/src/app/files"
+            - name: TODO_BACKEND_URL
+              value: "http://todo-backend-svc:2345/todos"
           volumeMounts:
             - name: image-cache
               mountPath: /usr/src/app/files
