@@ -21,7 +21,7 @@
 ## Chapter 3
 - [2.1](https://github.com/tvaananen02/KubernetesSubmissions/tree/2.1/ping_pong)
 - [2.2](https://github.com/tvaananen02/KubernetesSubmissions/tree/2.2/the_project)
-- [2.3]
+- [2.3](https://github.com/tvaananen02/KubernetesSubmissions/tree/2.3/namespaces)
 - [2.4]
 - [2.5]
 - [2.6]
