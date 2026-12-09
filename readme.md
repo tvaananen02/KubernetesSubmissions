@@ -25,7 +25,7 @@
 - [2.4](https://github.com/tvaananen02/KubernetesSubmissions/tree/2.4/the_project)
 - [2.5](https://github.com/tvaananen02/KubernetesSubmissions/tree/2.5/log_output)
 - [2.6](https://github.com/tvaananen02/KubernetesSubmissions/tree/2.6/the_project)
-- [2.7]
+- [2.7](https://github.com/tvaananen02/KubernetesSubmissions/tree/2.7/ping_pong)
 - [2.8]
 - [2.9]
 - [2.10]
