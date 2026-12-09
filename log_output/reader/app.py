@@ -8,7 +8,8 @@ PORT = int(os.environ.get("PORT", "8000"))
 LOG_FILE = os.environ.get("LOG_FILE", "/usr/src/app/files/log.txt")
 COUNTER_FILE = os.environ.get("COUNTER_FILE", "/usr/src/app/files/pingpong.txt")
 PINGPONG_URL = os.environ.get("PINGPONG_URL", "http://ping-pong-svc:2345/pings")
-
+INFO_FILE = os.environ.get("INFO_FILE", "/usr/src/app/config/information.txt")
+MESSAGE = os.environ.get("MESSAGE", "")
 def last_log_line():
     try:
         with open(LOG_FILE) as f:
@@ -25,12 +26,23 @@ def pingpong_count():
         print(f"Could not reach ping-pong: {error}", flush=True)
         return "unavailable"
 
+def file_content():
+    try:
+        with open(INFO_FILE) as f:
+            return f.read().strip()
+    except FileNotFoundError:
+        return "file not found"
 
 app = FastAPI()
 
 @app.get("/", response_class=PlainTextResponse)
 def status():
-    return f"{last_log_line()}.\nPing / Pongs: {pingpong_count()}"
+    return (
+          f"file content: {file_content()}\n"
+          f"env variable: MESSAGE={MESSAGE}\n"
+          f"{last_log_line()}.\n"
+          f"Ping / Pongs: {pingpong_count()}"
+      )
     
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=PORT)
