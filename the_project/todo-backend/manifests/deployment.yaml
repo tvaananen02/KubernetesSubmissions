@@ -15,7 +15,9 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: tvaanane02/todo-backend:2.6
-          env:
-            - name: PORT
-              value: "8000"
+          image: tvaanane02/todo-backend:2.8.1
+          envFrom:
+            - configMapRef:
+                name: todo-backend-config
+            - secretRef:
+                name: todo-postgres-secret
