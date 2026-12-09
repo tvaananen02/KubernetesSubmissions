@@ -3,7 +3,7 @@ import uvicorn
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-PORT = int(os.environ.get("PORT", "8000"))
+PORT = int(os.environ["PORT"])
 todos = ["Learn Kubernetes", "Finish the course project"]  # in memory for now
 
 class TodoIn(BaseModel):

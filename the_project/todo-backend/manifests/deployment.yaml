@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: tvaanane02/todo-backend:2.2.2
+          image: tvaanane02/todo-backend:2.6
           env:
             - name: PORT
               value: "8000"

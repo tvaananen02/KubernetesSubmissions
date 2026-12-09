@@ -9,12 +9,12 @@ import uvicorn
 from fastapi import BackgroundTasks, FastAPI, Form
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
 
-PORT = int(os.environ.get("PORT", "8000"))
-IMAGE_DIR = os.environ.get("IMAGE_DIR", "/usr/src/app/files")
-IMAGE_URL = os.environ.get("IMAGE_URL", "https://picsum.photos/1200")
-MAX_AGE = int(os.environ.get("IMAGE_MAX_AGE", "600"))
+PORT = int(os.environ["PORT"])
+IMAGE_DIR = os.environ["IMAGE_DIR"]
+IMAGE_URL = os.environ["IMAGE_URL"]
+MAX_AGE = int(os.environ["IMAGE_MAX_AGE"])
+TODO_BACKEND_URL = os.environ["TODO_BACKEND_URL"]
 IMAGE_PATH = os.path.join(IMAGE_DIR, "image.jpg")
-TODO_BACKEND_URL = os.environ.get("TODO_BACKEND_URL", "http://todo-backend-svc:2345/todos")
 
 fetch_lock = threading.Lock()
 
