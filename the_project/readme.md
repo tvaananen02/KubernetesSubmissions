@@ -1,6 +1,6 @@
 # The Project (under work)
 
-Todo application made of two services and a database, running in the `project` namespace.
+Todo application made of two services, a database and an hourly reminder job, running in the `project` namespace.
 
 ## todo-app
 
@@ -18,6 +18,10 @@ Configuration comes from the ConfigMap in `todo-backend/manifests/configmap.yaml
 
 Postgres 17 runs as a StatefulSet with one replica (`todo-backend/manifests/postgres.yaml`). Its data is stored on a volume created from `volumeClaimTemplates`, so the todos survive restarts.
 
+## todo-reminder
+
+CronJob (`todo-reminder/manifests/cronjob.yaml`) that runs `reminder.py` every hour, at minute 0 UTC. It asks Wikipedia's `Special:Random` for a random article, reads the article's URL from the redirect's `Location` header, and creates a todo `Read <URL>` through todo-backend.
+
 ## Deploy
 
 The images are pulled from Docker Hub automatically. Run from the repository root:
@@ -31,6 +35,7 @@ kubectl apply -f the_project/todo-backend/manifests/
 kubectl apply -f the_project/todo-app/manifests/configmap.yaml
 kubectl apply -f the_project/todo-app/manifests/deployment.yaml
 kubectl apply -f the_project/todo-app/manifests/service.yaml
+kubectl apply -f the_project/todo-reminder/manifests/
 kubectl get pods -n project
 ```
 
@@ -51,3 +56,13 @@ kubectl run -n project -it --rm --restart=Never --image postgres:17 psql-for-deb
 ```
 
 Then run `SELECT * FROM todos;`.
+
+## Run the reminder now
+
+To create a reminder without waiting for the next hour:
+
+```bash
+kubectl create job --from=cronjob/todo-reminder todo-reminder-test -n project
+kubectl logs -n project job/todo-reminder-test
+kubectl delete job todo-reminder-test -n project
+```
