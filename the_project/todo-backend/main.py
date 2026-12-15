@@ -4,9 +4,19 @@ from contextlib import asynccontextmanager
 
 import psycopg
 import uvicorn
-from fastapi import FastAPI
-from pydantic import BaseModel, Field
+import logging
+import sys
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
+logging.basicConfig(
+    stream=sys.stdout,
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+logger = logging.getLogger("todo-backend")
+
+MAX_TODO_LENGTH = int(os.environ["TODO_MAX_LENGTH"])
 PORT = int(os.environ["PORT"])
 DB_SETTINGS = {
     "host": os.environ["POSTGRES_HOST"],
@@ -26,15 +36,15 @@ def init_db():
                 conn.execute(
                     "CREATE TABLE IF NOT EXISTS todos (id SERIAL PRIMARY KEY, text VARCHAR(140) NOT NULL)"
                 )
-            print("Connected to the database", flush=True)
+            logger.info("Connected to the database")
             return
         except psycopg.OperationalError as error:
-            print(f"Database not ready yet: {error}", flush=True)
+            logger.warning(f"Database not ready yet: %s", error)
             time.sleep(2)
     raise RuntimeError("Could not connect to the database")
 
 class TodoIn(BaseModel):
-    text: str = Field(min_length=1, max_length=140)
+    text: str
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -51,10 +61,22 @@ def get_todos():
 
 @app.post("/todos", status_code=201)
 def create_todo(todo: TodoIn):
-    with connect() as conn:
-        conn.execute("INSERT INTO todos (text) VALUES (%s)", (todo.text,))
-    print(f"New todo: {todo.text}", flush=True)
-    return todo
+    text = todo.text.strip()
+    if not text:
+        logger.warning("Rejected a todo item: empty text")
+        raise HTTPException(status_code=400, detail="Todo cannot be empty")
 
+    if len(text) > MAX_TODO_LENGTH:
+        logger.warning(
+            'Rejected todo: %d characters (limit %d): "%s"', len(text), MAX_TODO_LENGTH, text
+        )
+        raise HTTPException(
+            status_code=400, detail=f"Todo is too long (max {MAX_TODO_LENGTH} characters)"
+        )
+
+    with connect() as conn:
+        conn.execute("INSERT INTO todos (text) VALUES (%s)", (text,))
+    logger.info('Created todo: %d characters: "%s"', len(text), text)
+    return {"text": text}
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=PORT)

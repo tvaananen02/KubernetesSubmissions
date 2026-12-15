@@ -7,3 +7,4 @@ data:
   PORT: "8000"
   POSTGRES_HOST: "todo-postgres-svc"
   POSTGRES_PORT: "5432"
+  TODO_MAX_LENGTH: "140"

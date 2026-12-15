@@ -12,7 +12,9 @@ Configuration comes from the ConfigMap in `todo-app/manifests/configmap.yaml`.
 
 FastAPI service with `GET /todos` and `POST /todos`. Todos are saved in a Postgres database. Only reachable inside the cluster.
 
-Configuration comes from the ConfigMap in `todo-backend/manifests/configmap.yaml` (port and database address) and the Secret in `todo-backend/manifests/postgres-secret.yaml` (database credentials).
+Todos longer than `TODO_MAX_LENGTH` (140) characters, or empty ones, are rejected with `400 Bad Request`. Every todo sent to the backend is logged: `Created todo` at INFO level, `Rejected todo` at WARNING level.
+
+Configuration comes from the ConfigMap in `todo-backend/manifests/configmap.yaml` (port, database address, todo length limit) and the Secret in `todo-backend/manifests/postgres-secret.yaml` (database credentials).
 
 ## Database
 
@@ -66,3 +68,49 @@ kubectl create job --from=cronjob/todo-reminder todo-reminder-test -n project
 kubectl logs -n project job/todo-reminder-test
 kubectl delete job todo-reminder-test -n project
 ```
+
+## Logs in Grafana
+
+Requires Prometheus/Grafana (`kube-prometheus-stack`) in the `prometheus` namespace and Loki (`loki-stack`, image tag `2.9.3`) in the `loki-stack` namespace, installed with Helm.
+
+Open Grafana:
+
+```bash
+kubectl -n prometheus port-forward <grafana-pod-name> 3000
+```
+
+Go to http://localhost:3000 and log in as `admin`. Get the password with:
+
+```bash
+kubectl get secret -n prometheus -l app.kubernetes.io/name=grafana -o jsonpath='{.items[0].data.admin-password}' | base64 -d; echo
+```
+
+Add Loki as a data source with the URL `http://loki.loki-stack:3100`. Then in **Explore**, with the Loki data source:
+
+```
+{namespace="project", app="todo-backend"}
+```
+
+shows every todo sent to the backend, and
+
+```
+{namespace="project", app="todo-backend"} |= "Rejected"
+```
+
+shows only the rejected ones.
+
+## Test the length limit
+
+```bash
+kubectl port-forward -n project svc/todo-backend-svc 8001:2345
+```
+
+In another terminal:
+
+```bash
+curl -i -X POST http://localhost:8001/todos \
+  -H "Content-Type: application/json" \
+  -d "{\"text\": \"$(printf 'a%.0s' {1..141})\"}"
+```
+
+The response is `400 Bad Request`, and the rejection appears in Grafana.
